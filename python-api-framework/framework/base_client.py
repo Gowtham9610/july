@@ -1,4 +1,8 @@
+import logging
+
 import requests
+
+logger = logging.getLogger(__name__)
 
 
 class BaseAPIClient:
@@ -6,14 +10,23 @@ class BaseAPIClient:
         self.base_url = base_url
         self.session = requests.Session()
 
+    def _request(self, method, endpoint, **kwargs):
+        url = self.base_url + endpoint
+        logger.info("Request: %s %s", method, url)
+
+        response = self.session.request(method, url, **kwargs)
+
+        logger.info("Response: %s %s", response.status_code, response.url)
+        return response
+
     def get(self, endpoint, **kwargs):
-        return self.session.get(self.base_url + endpoint, **kwargs)
+        return self._request("GET", endpoint, **kwargs)
 
     def post(self, endpoint, **kwargs):
-        return self.session.post(self.base_url + endpoint, **kwargs)
+        return self._request("POST", endpoint, **kwargs)
 
     def put(self, endpoint, **kwargs):
-        return self.session.put(self.base_url + endpoint, **kwargs)
+        return self._request("PUT", endpoint, **kwargs)
 
     def delete(self, endpoint, **kwargs):
-        return self.session.delete(self.base_url + endpoint, **kwargs)
+        return self._request("DELETE", endpoint, **kwargs)
