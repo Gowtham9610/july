@@ -1,3 +1,4 @@
+from utils.assertions import assert_response_field, assert_status_code
 from utils.data_loader import load_json_data
 
 
@@ -6,8 +7,7 @@ def test_create_post(api_client):
 
     response = api_client.post("/posts", json=payload)
 
-    assert response.status_code == 201
-    body = response.json()
-    assert body["title"] == payload["title"]
-    assert body["body"] == payload["body"]
-    assert body["userId"] == payload["userId"]
+    assert_status_code(response, 201)
+    assert_response_field(response, "title", payload["title"])
+    assert_response_field(response, "body", payload["body"])
+    assert_response_field(response, "userId", payload["userId"])
